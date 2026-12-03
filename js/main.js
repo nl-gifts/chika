@@ -237,6 +237,7 @@
   function blowOut(i) {
     const f = flames[i];
     if (!f || f.classList.contains("out") || f.classList.contains("unlit")) return;
+    if (!document.body.classList.contains("night")) return; // only while the lights are off
     f.classList.add("out");
     halos[i].setAttribute("opacity", "0");
     smokes[i].classList.add("go");
@@ -370,13 +371,6 @@
       panes.appendChild(a);
     }
   }
-
-  // The little black cat on the sill sits in front of a cat pane, never in front of a friend
-  const rows = total / COLS;
-  const sillSlot = [...catSlots].filter(s => Math.floor(s / COLS) === rows - 1).sort((a, b) => b - a)[0];
-  const sillCat = document.querySelector(".sill-cat");
-  if (sillSlot === undefined) sillCat.style.display = "none";
-  else sillCat.style.left = `calc(${((sillSlot % COLS) + .5) / COLS * 100}% - 7.5%)`;
 
   function finish() {
     if (finished) return;

@@ -616,30 +616,7 @@ body.night .window .glass { opacity: .35; }
   z-index: 5;
   transition: background 1.4s;
 }
-.sill-cat {
-  position: absolute;
-  left: 80%; bottom: calc(var(--fr) * -1 + 1px);
-  width: 15%;
-  z-index: 6;
-  overflow: visible;
-  transition: filter 1.4s;
-}
-.sill-cat .sc-tail { transform-origin: 58px 62px; animation: swish 3.4s ease-in-out infinite; }
-body.night .sill-cat { filter: brightness(.6); }
-
-/* cake */
-.stage .glow {
-  position: absolute; left: 25%; top: 70%;
-  width: 70%; aspect-ratio: 1;
-  translate: -50% -50%;
-  border-radius: 50%;
-  background: radial-gradient(circle, rgba(255, 196, 110, .38), transparent 62%);
-  opacity: 0;
-  transition: opacity 1.5s;
-  pointer-events: none;
-  z-index: 4;
-}
-body.night .stage .glow { opacity: 1; }
+body.night body.night .stage .glow { opacity: 1; }
 .cake {
   position: absolute; left: 4%; top: 60%;
   width: 42%;
@@ -650,6 +627,9 @@ body.night .stage .glow { opacity: 1; }
 .flame.unlit { animation: none; opacity: 0; }
 .flame.out { animation: none; opacity: 0; transition: opacity .25s; }
 .halo { transition: opacity .6s; }
+/* candles only glow in the dark */
+body:not(.night) .flame { opacity: 0; }
+body:not(.night) .halo { opacity: 0 !important; }
 @keyframes flame { from { transform: scale(1, 1) skewX(-2deg); } to { transform: scale(.94, 1.08) skewX(3deg); } }
 .smoke { opacity: 0; }
 .smoke.go { animation: smoke 1.8s ease-out forwards; }

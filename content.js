@@ -14,7 +14,7 @@ window.CONTENT = {
   passwordQuestion: "What year did we first meet in the beautiful Netherlands?",
 
   // Câu cảm ơn ở phần đầu trang
-  thankYou: "Thank you for the warmth, the giggles and the little moments of sunshine you bring to all of us. Today, we gather — for you.",
+  thankYou: "To our quiet but oh-so-loving, warm and adorable Chika Chan!!!! We love you.",
 
   // Ảnh hình đầu mèo: cứ tải ảnh vào thư mục "photos" trên GitHub là web tự hiện.
   // 4 ảnh nổi bật luôn nằm ở 4 ô lớn (2 mắt + 2 má của chú mèo).

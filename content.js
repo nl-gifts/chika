@@ -38,7 +38,7 @@ window.CONTENT = {
     { id: "intan",   name: "Intan",   label: "Intan",   sticker: "stickers/intan.webp",
       videos: [], youtube: [], wish: [] },
     { id: "amber",   name: "Amber",   label: "Amber",   sticker: "stickers/amber.webp",
-      videos: [], youtube: [], wish: [] },
+      videos: ["videos/amber.mp4"], youtube: [], wish: [] },
     { id: "dabin",   name: "Dabin",   label: "Dabin",   sticker: "stickers/dabin.webp",
       moreStickers: ["stickers/dabin-2.webp", "stickers/dabin-3.webp"],
       videos: ["videos/dabin.mp4"], youtube: [], wish: [] },

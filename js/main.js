@@ -257,9 +257,13 @@
     if (finished) return;
     document.body.classList.add("night");
     lightCandles();
+    musicIn();
     startMic();
   }
-  function exitNight() { document.body.classList.remove("night"); }
+  function exitNight() {
+    document.body.classList.remove("night");
+    if (!finished) musicOut(1.2);
+  }
   new IntersectionObserver(en => {
     if (finished) return;
     en[0].isIntersecting ? enterNight() : exitNight();
@@ -271,7 +275,76 @@
     try {
       if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       if (audioCtx.state === "suspended") audioCtx.resume();
+      hookMusic();
     } catch (e) {}
+  }
+
+  /* ---------- Birthday music: fades in with the candles, fades out after blowing ---------- */
+  const bgm = $("bgm");
+  const MUSIC_VOL = 0.4;   // music volume while the lights are off
+  const DUCK_VOL = 0.12;   // music gets quieter while Chika is blowing, so the mic hears her better
+  let musicGain = null, musicUnlocked = false, fadeTimer = null, musicTarget = 0, ducked = false;
+  function hookMusic() {
+    if (musicGain || !audioCtx) return;
+    try {
+      const srcNode = audioCtx.createMediaElementSource(bgm);
+      musicGain = audioCtx.createGain();
+      musicGain.gain.value = 0;
+      srcNode.connect(musicGain).connect(audioCtx.destination);
+    } catch (e) { musicGain = null; }
+  }
+  function unlockMusic() {
+    // Phones only allow sound after a tap: play silently once on the first tap
+    if (musicUnlocked) return;
+    musicUnlocked = true;
+    ensureAudio();
+    if (!musicGain) bgm.volume = 0;
+    const p = bgm.play();
+    if (p && p.then) p.then(() => { if (!document.body.classList.contains("night")) bgm.pause(); }).catch(() => { musicUnlocked = false; });
+  }
+  ["touchend", "click"].forEach(ev => document.addEventListener(ev, unlockMusic, { passive: true }));
+
+  function fadeTo(target, seconds, done) {
+    clearInterval(fadeTimer); clearTimeout(fadeTimer);
+    if (musicGain && audioCtx) {
+      const g = musicGain.gain, t = audioCtx.currentTime;
+      g.cancelScheduledValues(t);
+      g.setValueAtTime(g.value, t);
+      // ease out: quick at first, then slowly to silence — sounds natural
+      if (target === 0) g.setTargetAtTime(0.0001, t, seconds / 4);
+      else g.linearRampToValueAtTime(target, t + seconds);
+      if (done) fadeTimer = setTimeout(done, seconds * 1000 + 50);
+    } else {
+      // Fallback without Web Audio: step the element volume
+      const start = bgm.volume, steps = Math.max(1, Math.round(seconds * 20));
+      let k = 0;
+      fadeTimer = setInterval(() => {
+        k++;
+        const x = k / steps, e = target === 0 ? 1 - Math.pow(1 - x, 2) : x;
+        bgm.volume = Math.max(0, Math.min(1, start + (target - start) * e));
+        if (k >= steps) { clearInterval(fadeTimer); if (done) done(); }
+      }, 50);
+    }
+  }
+  function musicIn() {
+    ensureAudio();
+    if (!musicGain) bgm.volume = 0;
+    const p = bgm.play();
+    if (p && p.catch) p.catch(() => {});
+    musicTarget = MUSIC_VOL; ducked = false;
+    fadeTo(MUSIC_VOL, 2.5);
+  }
+  function musicOut(seconds) {
+    musicTarget = 0; ducked = false;
+    fadeTo(0, seconds, () => bgm.pause());
+  }
+  function duck(on) {
+    if (on === ducked || musicTarget === 0 || !musicGain) return;
+    ducked = on;
+    const g = musicGain.gain, t = audioCtx.currentTime;
+    g.cancelScheduledValues(t);
+    g.setValueAtTime(g.value, t);
+    g.linearRampToValueAtTime(on ? DUCK_VOL : MUSIC_VOL, t + (on ? .15 : 1.2));
   }
   ["touchend", "click"].forEach(ev => document.addEventListener(ev, ensureAudio, { passive: true }));
 
@@ -286,28 +359,53 @@
     }
     ensureAudio();
     $("mic-dot").classList.add("on");
+    $("mic-text").textContent = "Close your eyes and make a wish… 🤫";
     const src = audioCtx.createMediaStreamSource(stream);
     const an = audioCtx.createAnalyser();
     an.fftSize = 1024;
+    an.smoothingTimeConstant = 0.3;
     src.connect(an);
-    const buf = new Float32Array(an.fftSize);
-    let base = 0, n = 0, blowMs = 0, last = performance.now();
+    const spec = new Float32Array(an.frequencyBinCount);
+    // Blowing on a mic = strong low "wind" rumble (below ~400 Hz). Phone speakers play
+    // almost no bass, so the music barely reaches this band — we mainly listen there.
+    const binHz = audioCtx.sampleRate / an.fftSize;
+    const lo = Math.max(1, Math.floor(30 / binHz)), hi = Math.max(lo + 1, Math.ceil(400 / binHz));
+    const mLo = Math.ceil(600 / binHz), mHi = Math.ceil(2500 / binHz); // "music" band to compare with
+    let base = 0, midBase = 0, n = 0, blowMs = 0, quietMs = 0, last = performance.now();
+    const micStart = performance.now();
     const loop = now => {
       const dt = now - last; last = now;
       if (audioCtx.state !== "running") { $("mic-text").textContent = "Tap anywhere once, then blow 🌬️"; rafId = requestAnimationFrame(loop); return; }
-      if (n === 30) $("mic-text").textContent = "Blow towards your phone's microphone";
-      an.getFloatTimeDomainData(buf);
-      let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
-      const rms = Math.sqrt(sum / buf.length);
-      if (n < 30) { base += rms; n++; rafId = requestAnimationFrame(loop); return; }
-      const thr = Math.max(0.05, (base / 30) * 4);
-      const level = Math.min(1, rms / (thr * 2));
+      if (n === 30) $("mic-text").textContent = "Now blow towards your phone's microphone 🌬️";
+      an.getFloatFrequencyData(spec);
+      let sum = 0; for (let i = lo; i < hi; i++) sum += Math.max(-120, spec[i]);
+      const low = sum / (hi - lo); // average loudness of the low band, in dB
+      let msum = 0; for (let i = mLo; i < mHi; i++) msum += Math.max(-120, spec[i]);
+      const mid = msum / (mHi - mLo);
+      // Learn the background (room + music) for ~0.5 s once the music has faded in
+      if (performance.now() - micStart < 2600) { rafId = requestAnimationFrame(loop); return; }
+      if (n < 30) { base += low / 30; midBase += mid / 30; n++; rafId = requestAnimationFrame(loop); return; }
+      const rise = low - base, midRise = mid - midBase;
+      // Blowing raises the bass much more than the mids (music raises mostly the mids).
+      // A very strong bass rumble always counts, so a real blow is never ignored.
+      const windy = rise - midRise > 6 || low - mid > 8 || rise > 20;
+      const thr = Math.max(base + 10, -64);
+      const level = Math.max(0, Math.min(1, rise / 22));
       $("meter").firstElementChild.style.width = (level * 100) + "%";
       document.querySelectorAll(".fwrap").forEach(g => { g.style.transform = `translate(${g.dataset.x}px, ${g.dataset.y}px) skewX(${-level * 28}deg) scale(${1 - level * .2}, ${1 - level * .3})`; });
-      if (rms > thr && candlesOn) {
-        blowMs += dt;
-        if (blowMs > 200) { blowNext(); blowMs = 0; }
-      } else blowMs = Math.max(0, blowMs - dt);
+      if (low > thr && windy && candlesOn) {
+        blowMs += dt; quietMs = 0;
+        duck(true); // make the music softer while blowing
+        if (blowMs > 150) { blowNext(); blowMs = 0; }
+      } else {
+        blowMs = Math.max(0, blowMs - dt);
+        quietMs += dt;
+        if (quietMs > 700) duck(false);
+        if (!ducked) { // follow slow room-noise changes only (not while the music is lowered)
+          base = base * 0.99 + Math.min(low, base + 6) * 0.01;
+          midBase = midBase * 0.99 + Math.min(mid, midBase + 6) * 0.01;
+        }
+      }
       if (!finished) rafId = requestAnimationFrame(loop);
     };
     rafId = requestAnimationFrame(loop);
@@ -376,6 +474,7 @@
     if (finished) return;
     finished = true;
     stopMic();
+    musicOut(4);
     setTimeout(() => {
       exitNight();
       party.classList.add("lit");

@@ -41,15 +41,15 @@ window.CONTENT = {
       videos: [], youtube: [], wish: [] },
     { id: "dabin",   name: "Dabin",   label: "Dabin",   sticker: "stickers/dabin.webp",
       moreStickers: ["stickers/dabin-2.webp", "stickers/dabin-3.webp"],
-      videos: [], youtube: [], wish: [] },
+      videos: ["videos/dabin.mp4"], youtube: [], wish: [] },
     { id: "dino",    name: "Dino",    label: "Dino",    sticker: "stickers/dino.webp",
       videos: [], youtube: [], wish: [] },
     { id: "sabrina", name: "Sabrina", label: "Sabrina", sticker: "stickers/sabrina.webp",
-      videos: [], youtube: [], wish: [] },
+      videos: ["videos/sabrina.mp4"], youtube: [], wish: [] },
     { id: "evelyn",  name: "Evelyn",  label: "Evelyn",  sticker: "stickers/evelyn.webp",
-      videos: [], youtube: [], wish: [] },
+      videos: ["videos/evelyn.mp4"], youtube: [], wish: [] },
     { id: "sua",     name: "Sua",     label: "Sua",     sticker: "stickers/sua.webp",
-      videos: [], youtube: [], wish: [] }
+      videos: ["videos/sua.mp4"], youtube: [], wish: [] }
   ],
 
   // Sổ lưu bút (Google Form + Google Sheet). Dán 2 link vào đây:

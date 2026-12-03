@@ -19,10 +19,10 @@ window.CONTENT = {
   // Ảnh hình đầu mèo: cứ tải ảnh vào thư mục "photos" trên GitHub là web tự hiện.
   // 4 ảnh nổi bật luôn nằm ở 4 ô lớn (2 mắt + 2 má của chú mèo).
   // Ví dụ: "photos/moment05.jpg"
-  featuredPhotos: [],
+  featuredPhotos: ["photos/chika02.jpg", "photos/chika03.jpg", "photos/chika04.jpg", "photos/chika06.jpg"],
 
   // (Danh sách dự phòng khi web không đọc được thư mục photos)
-  photos: [],
+  photos: ["photos/chika01.jpg", "photos/chika02.jpg", "photos/chika03.jpg", "photos/chika04.jpg", "photos/chika05.jpg", "photos/chika06.jpg", "photos/chika07.jpg", "photos/chika08.jpg"],
 
   // Mỗi người bạn = một khung cửa sổ trong phòng + một trang riêng.
   //  id      : tên ngắn, không dấu, không khoảng trắng (dùng làm link)

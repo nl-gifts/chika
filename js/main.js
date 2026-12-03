@@ -137,7 +137,9 @@
     const smallTiles = shuffle(tiles.filter(t => t.s === 1));
     bigTiles.forEach((t, i) => { if (featured[i]) setPhoto(t, featured[i]); });
     const freeBig = bigTiles.filter(t => !t.src);
-    const pool = shuffle(photos.filter(p => !featured.includes(p)));
+    // Few photos? Let the featured ones also fill the small tiles, so it isn't the same 4 pictures repeated
+    const rest = photos.filter(p => !featured.includes(p));
+    const pool = shuffle(rest.length >= 12 ? rest : photos.slice());
     const order = freeBig.concat(smallTiles);
     order.forEach((t, i) => { if (pool.length) setPhoto(t, pool[i % pool.length]); });
     const extra = pool.slice(order.length);

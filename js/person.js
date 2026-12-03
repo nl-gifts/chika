@@ -29,7 +29,7 @@
 
   // Videos (files in the repo + YouTube links)
   const vids = (p.videos || []).map(src =>
-    `<video controls playsinline preload="metadata" poster="${esc(src.replace(/\.mp4$/i, ".jpg"))}" src="${esc(src)}"></video>`);
+    `<video controls playsinline preload="metadata" poster="${esc(src.replace(/\.mp4(\?.*)?$/i, ".jpg$1"))}" src="${esc(src)}"></video>`);
   (p.youtube || []).forEach(url => {
     const m = String(url).match(/(?:youtu\.be\/|v=|shorts\/|embed\/)([\w-]{11})/);
     if (m) vids.push(`<iframe src="https://www.youtube-nocookie.com/embed/${m[1]}" allow="accelerometer; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen></iframe>`);

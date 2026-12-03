@@ -43,7 +43,7 @@ window.CONTENT = {
       moreStickers: ["stickers/dabin-2.webp", "stickers/dabin-3.webp"],
       videos: ["videos/dabin.mp4"], youtube: [], wish: [] },
     { id: "dino",    name: "Dino",    label: "Dino",    sticker: "stickers/dino.webp",
-      videos: ["videos/dino.mp4"], youtube: [], wish: [] },
+      videos: ["videos/dino.mp4?v=2"], youtube: [], wish: [] },
     { id: "sabrina", name: "Sabrina", label: "Sabrina", sticker: "stickers/sabrina.webp",
       videos: ["videos/sabrina.mp4"], youtube: [], wish: [] },
     { id: "evelyn",  name: "Evelyn",  label: "Evelyn",  sticker: "stickers/evelyn.webp",
